@@ -1,0 +1,8 @@
+/* Inter — misma familia que en Next.js con `next/font/inter` (en DevTools aparece como `__Inter_…`).
+   Aquí se carga vía Fontsource; el nombre CSS público es `Inter`. */
+@import "@fontsource/inter/latin.css";
+
+@import "@deipe/ui-react/src/globals.css";
+
+/* Tailwind v4: solo el design system genera utilidades; la app no escanea TSX propio. */
+@source "../node_modules/@deipe/ui-react/src/**/*.{ts,tsx}";

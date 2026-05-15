@@ -1,0 +1,1638 @@
+/* Layout y anchos específicos del detalle. Superficies y colores vía @deipe/ui-react + tokens. */
+
+.page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+}
+
+.toolbarLeft,
+.toolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+@media (min-width: 1024px) {
+  .toolbar {
+    flex-wrap: nowrap;
+  }
+
+  .toolbarLeft {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .toolbarRight {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+.toolbarDocEditOnly {
+  justify-content: space-between;
+}
+
+.toolbarDocEditOnly .toolbarRight {
+  margin-left: 0;
+}
+
+.toolbarDivider {
+  display: inline-block;
+  width: 1px;
+  height: 1.25rem;
+  background-color: var(--color-border-default);
+  margin: 0 0.25rem;
+  flex-shrink: 0;
+}
+
+/* Toolbar documento: desktop siempre; mobile/tablet solo en edición */
+.docToolbarCard {
+  display: none;
+}
+
+.docToolbarCardEditMode {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .docToolbarCard {
+    display: block;
+  }
+}
+
+.toolbarToggleBtn {
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.toolbarToggleBtnActive {
+  color: var(--color-action-primary);
+  font-weight: 600;
+}
+
+.formGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .formGrid {
+    flex-direction: row;
+    gap: 3rem;
+  }
+}
+
+.formCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .fieldRow {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.fieldLabel {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  min-width: 8.5rem;
+}
+
+@media (min-width: 640px) {
+  .fieldLabel {
+    text-align: right;
+  }
+}
+
+.fieldControl {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.dateRange {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.dateInputWrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.articleTopBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.articleTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.articleSearchControls {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.articleSearchInput {
+  flex: 1;
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.articleBtn {
+  flex-shrink: 0;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-default) transparent;
+}
+
+.tableScroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tableScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tableScroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-default);
+  border-radius: 3px;
+}
+
+.tableScroll table {
+  width: 100%;
+  min-width: 1160px;
+}
+
+.tableScrollCostos table {
+  min-width: 1480px;
+}
+
+/* Desktop: tabla · Mobile/tablet: cards */
+.desktopOnlyBlock {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .desktopOnlyBlock {
+    display: block;
+  }
+}
+
+.articleCardsList {
+  --article-cards-pad-x: 1rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem var(--article-cards-pad-x) 1rem;
+}
+
+@media (min-width: 1024px) {
+  .articleCardsList {
+    display: none;
+  }
+}
+
+.articleThumb {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md, 0.375rem);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-surface-sunken);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.articleThumbSm {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.articleThumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.articleThumbFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text-muted);
+}
+
+.articleLineCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem var(--article-cards-pad-x, 1rem);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-base);
+  transition: background-color 0.15s ease;
+}
+
+.articleLineCard:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.articleLineCardInteractive {
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.articleLineCardInteractive:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+/* Modal editar línea (mobile/tablet) */
+.articleEditDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: calc(100vw - 2rem);
+  max-width: 24rem;
+  padding: 1.25rem;
+}
+
+/* Oculta el cierre por defecto de DialogContent (evita doble X superpuesta) */
+.articleEditDialog > button[class*='absolute'] {
+  display: none;
+}
+
+.articleEditDialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.articleEditDialogHeaderText {
+  flex: 1;
+  min-width: 0;
+}
+
+.articleEditDialogTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.articleEditDialogSubtitle {
+  margin: 0.375rem 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.articleEditDialogClose {
+  flex-shrink: 0;
+  margin: -0.25rem -0.25rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.articleEditDialogClose:hover {
+  color: var(--color-text-primary);
+}
+
+.articleEditDialogGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.articleEditDialogField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.articleEditDialogFieldFull {
+  grid-column: 1 / -1;
+}
+
+.articleEditDialogLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.articleEditDialogFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.articleEditDialogSave {
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.articleEditDialogSecondaryRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.articleEditDialogSecondaryBtn {
+  width: 100%;
+  gap: 0.375rem;
+}
+
+.articleLineCardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.articleLineCardHeaderText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.articleLineCardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.articleLineCardCodInterno {
+  font-size: var(--font-size-xs);
+}
+
+.articleLineCardFila {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.articleLineCardDesc {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1.35;
+}
+
+.articleLineCardTotal {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.articleLineCardMeta {
+  margin: 0;
+  padding-left: calc(2.75rem + 0.75rem);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.articleLineCardMetaSep {
+  color: var(--color-text-muted);
+  opacity: 0.65;
+}
+
+.articleLineCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--color-border-default);
+  background-color: var(--color-surface-sunken);
+}
+
+.articleLineCardFooterLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.articleLineCardFooterValue {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.articleCardsSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-sunken);
+}
+
+.articleCardsSummaryItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.articleCardsSummaryLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.articleCardsSummaryTotal {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.totalesRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .totalesRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .totalesRowAlignStart {
+    align-items: flex-start;
+  }
+}
+
+.totalesLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.totalesField {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.totalesLabel {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.totalesLabelBold {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.totalesInput {
+  width: 5rem;
+}
+
+.totalesAmounts {
+  display: grid;
+  grid-template-columns: auto minmax(4rem, auto) auto minmax(4rem, auto);
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  align-items: center;
+  justify-content: start;
+}
+
+@media (min-width: 1024px) {
+  .totalesAmounts {
+    column-gap: 1.25rem;
+    justify-content: end;
+  }
+}
+
+.totalesValue {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+.tabsTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: var(--color-surface-sunken);
+  padding: 0.25rem 0.5rem;
+  min-height: 2.5rem;
+}
+
+.tabActionsLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.tabsListWrap {
+  flex-shrink: 0;
+}
+
+.tabContent {
+  padding: 0;
+}
+
+.mobileOnly {
+  display: flex;
+}
+
+@media (min-width: 1024px) {
+  .mobileOnly {
+    display: none;
+  }
+}
+
+.desktopOnly {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .desktopOnly {
+    display: flex;
+  }
+}
+
+.desktopOnlyInline {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .desktopOnlyInline {
+    display: inline-flex;
+  }
+}
+
+/* ── Mobile/tablet layout (<1024px) ───────────────────────────────────────── */
+
+.mobileOnlyBlock {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .mobileOnlyBlock {
+    display: none;
+  }
+}
+
+.mobileDocHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobileDocBack {
+  flex-shrink: 0;
+}
+
+.mobileDocHeaderText {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobileDocTitle {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.mobileDocSubtitle {
+  margin: 0.125rem 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.mobileDocHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.mobileDocSubtitleEditing {
+  color: var(--color-action-primary);
+  font-weight: 600;
+}
+
+.summaryToggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.summaryToggleMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.summaryToggleLead {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.summaryToggleDoc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--color-border-default);
+}
+
+@media (min-width: 640px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+}
+
+.summaryCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.summaryField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.summaryFieldLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.articleTopBarDesktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .articleTopBarDesktop {
+    display: flex;
+  }
+}
+
+.articleMobileToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+@media (min-width: 1024px) {
+  .articleMobileToolbar {
+    display: none;
+  }
+}
+
+.articleMobileActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.articleMobileActionBtn {
+  width: 100%;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tabGastosActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tabGastosActionBtn {
+    width: auto;
+    flex: 0 0 auto;
+  }
+}
+
+.articleLineCardTotalCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  flex-shrink: 0;
+}
+
+.articleLineCardTotalLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.articleLineCardBottom {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-left: calc(2.75rem + 0.75rem);
+}
+
+.articleLineCardBottomLeft {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.articleLineCardBottomRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.articleLineCardBottomRight .articleLineCardTotal {
+  font-size: var(--font-size-sm);
+}
+
+.articleLineCardBottomRight .articleLineCardTotalLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.articleLineCardCostosGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding-left: calc(2.75rem + 0.75rem);
+}
+
+@media (min-width: 640px) {
+  .articleLineCardCostosGrid {
+    gap: 0.5rem;
+  }
+}
+
+/* Tablet doble costo: layout compacto */
+.articleLineCardTotalColDobleCosto {
+  display: none;
+}
+
+.articleLineCardTabletCant {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+  display: none;
+}
+
+.articleLineCardTabletMetricsRow {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.articleLineCardTabletMetricsLeft,
+.articleLineCardTabletMetricsRight {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.articleLineCardTabletMetricsRight {
+  justify-content: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+
+.articleLineCardTabletMetric {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.articleLineCardTabletMetricValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* Mobile/tablet: cabecera compacta (estándar y doble costo) */
+.articleLineCardStandardHead,
+.articleLineCardDobleCostoHead {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .articleLineCardDobleCosto {
+    gap: 0.375rem;
+  }
+
+  .articleLineCardStandardHead,
+  .articleLineCardDobleCostoHead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .articleLineCardDobleCosto .articleLineCardHeaderText,
+  .articleLineCardStandardHead .articleLineCardHeaderText {
+    gap: 0.125rem;
+  }
+
+  .articleLineCardDobleCosto .articleLineCardTotalColDobleCosto {
+    display: flex;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTabletCant,
+  .articleLineCardDobleCosto .articleLineCardTabletCant {
+    display: block;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTabletMetricsRow,
+  .articleLineCardDobleCostoHead .articleLineCardTabletMetricsRow {
+    display: flex;
+    padding-left: calc(2.75rem + 0.75rem);
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .articleLineCardDobleCosto {
+    gap: 0.375rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .articleLineCardStandardHead,
+  .articleLineCardDobleCostoHead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.125rem;
+    align-items: start;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTop,
+  .articleLineCardDobleCostoHead .articleLineCardTop {
+    display: contents;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTop > .articleThumb,
+  .articleLineCardDobleCostoHead .articleLineCardTop > .articleThumb {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+
+  .articleLineCardStandardHead .articleLineCardHeaderText,
+  .articleLineCardDobleCostoHead .articleLineCardHeaderText {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.125rem;
+  }
+
+  .articleLineCardStandardHead .articleLineCardDesc,
+  .articleLineCardDobleCostoHead .articleLineCardDesc {
+    line-height: 1.25;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTotalCol,
+  .articleLineCardDobleCostoHead .articleLineCardTotalColDobleCosto {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTabletCant,
+  .articleLineCardDobleCostoHead .articleLineCardTabletCant {
+    display: block;
+  }
+
+  .articleLineCardStandardHead .articleLineCardTabletMetricsRow,
+  .articleLineCardDobleCostoHead .articleLineCardTabletMetricsRow {
+    display: flex;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+}
+
+.articleLineCardMetric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.articleLineCardMetricLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.articleLineCardMetricValue {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.totalesRightDobleCosto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.25rem;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+@media (min-width: 1024px) {
+  .totalesRightDobleCosto {
+    gap: 1.25rem 2rem;
+  }
+}
+
+.totalesAmountsCol {
+  display: grid;
+  grid-template-columns: auto minmax(4rem, auto);
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .totalesAmountsCol {
+    column-gap: 1.25rem;
+  }
+}
+
+.totalesLabelFinal,
+.totalesValueFinal {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.mobileTotales {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.mobileTotalesStandalone {
+  padding-top: 0;
+  border-top: none;
+}
+
+.tabletTotales.mobileTotalesStandalone {
+  padding: 0.75rem var(--article-cards-pad-x, 1rem);
+}
+
+.tabletTotales .mobileTotalesEditableBlock {
+  margin-bottom: 0.25rem;
+}
+
+/* Totales dentro de la card de artículos: solo móvil (<768px) */
+.articleCardsListTotales {
+  display: block;
+}
+
+.articleCardsListTotales.mobileTotales {
+  padding-top: 0.75rem;
+}
+
+.articleCardsListTotales .mobileTotalesEditableBlock {
+  margin-bottom: 0.25rem;
+  padding-left: var(--article-cards-pad-x, 1rem);
+  padding-right: var(--article-cards-pad-x, 1rem);
+}
+
+.articleCardsListTotales .mobileTotalesEditableBlock .mobileTotalesRow {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .articleCardsListTotales {
+    display: none;
+  }
+}
+
+/* Card de totales separada en tablet (768px–1023px) */
+.tabletTotalesCard {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tabletTotalesCard {
+    display: block;
+  }
+}
+
+.mobileTotalesEditableBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.625rem 0;
+  border-radius: var(--radius-md, 0.5rem);
+  background-color: var(--color-surface-sunken);
+}
+
+.mobileTotalesInputWrap {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  width: 6.25rem;
+}
+
+.mobileTotalesInputWrap > div {
+  gap: 0;
+  width: 100%;
+}
+
+.mobileTotalesInput {
+  width: 100%;
+  min-width: 0;
+}
+
+.mobileTotalesEditableBlock .mobileTotalesLabel {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.mobileTotalesRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: var(--article-cards-pad-x, 1rem);
+  padding-right: var(--article-cards-pad-x, 1rem);
+}
+
+.mobileTotalesRowDivider {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.mobileTotalesRowFinal .mobileTotalesLabel,
+.mobileTotalesRowFinal .mobileTotalesValue {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.mobileTotalesLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.mobileTotalesValue {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1023px) {
+  .tabsTopBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .tabsListWrap {
+    display: none;
+  }
+}
+
+.tabsListMobile {
+  width: 100%;
+  justify-content: stretch;
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: var(--color-surface-base);
+}
+
+.tabsListMobileTrigger {
+  flex: 1;
+  justify-content: center;
+}
+
+/* ── Tabs: gastos mobile ─────────────────────────────────────────────────── */
+
+.tabGastosActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: var(--color-surface-base);
+}
+
+.tabGastosActionBtn {
+  width: 100%;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.tabEmptyState {
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.gastosCardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+}
+
+.gastoLineCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-base);
+  transition: background-color 0.15s ease;
+}
+
+.gastoLineCardInteractive {
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.gastoLineCardInteractive:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.gastoLineCardInteractive:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+.gastoTableRowEditing {
+  background-color: color-mix(in srgb, var(--color-action-primary) 6%, var(--color-surface-base));
+}
+
+.gastoTableEditImporteCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.gastoTableEditImporteInput {
+  width: 6.5rem;
+  text-align: right;
+}
+
+.gastoTableDescCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gastoTableDescCell > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.gastoTableActionsCell {
+  text-align: right;
+  width: 7rem;
+}
+
+.gastoTableActionsCell .gastoRowActions {
+  justify-content: flex-end;
+}
+
+.gastoRowActions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex-shrink: 0;
+}
+
+.gastoTableEditBtn {
+  flex-shrink: 0;
+  color: var(--color-action-primary);
+}
+
+.gastoTableDeleteBtn {
+  flex-shrink: 0;
+  color: var(--color-text-destructive, #dc2626);
+}
+
+.gastoLineCardRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+/* Tablet: edición vía modal al pulsar la card (sin iconos) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .gastoLineCardRowActions {
+    display: none;
+  }
+}
+
+.gastoLineCardMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.gastoLineCardDesc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.35;
+}
+
+.gastoLineCardImporte {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+/* ── Tabs: impuestos mobile (cards, sin scroll horizontal) ───────────────── */
+
+.impuestosCardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.impuestoLineCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-base);
+}
+
+.impuestoLineCardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.impuestoLineCardLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.impuestoLineCardValue {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+.impuestoLineCardCuota {
+  font-weight: 600;
+}
+
+.impuestosMobileTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-sunken);
+}
+
+.impuestosMobileTotalLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.impuestosMobileTotalValue {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+/* ── Utilidades layout (sin Tailwind en TSX) ───────────────────────────── */
+
+.fullWidth {
+  width: 100%;
+  min-width: 0;
+}
+
+.iconSm {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.iconMd {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.iconToolbar {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.iconToolbarStrong {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.dropdownItemDanger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--color-danger);
+}
+
+.btnDangerGhost {
+  color: var(--color-danger);
+}
+
+.colCellFila {
+  width: 2rem;
+}
+
+.colCellImg {
+  width: 3.5rem;
+  padding: 0.5rem;
+}
+
+.colCellDesc {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colCellMuted {
+  font-size: var(--font-size-xs);
+}
+
+.badgeEstado {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.75rem;
+}
+
+.badgeShrink {
+  flex-shrink: 0;
+}
+
+.docHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.docHeaderTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.badgePendiente {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.iconLg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.dropdownMenuDoc {
+  width: 13rem;
+  min-width: 13rem;
+}
+
+.articleSectionTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--color-text-primary);
+}
+
+.articleTopBarSunken {
+  background-color: var(--color-surface-sunken);
+}
+
+.articleBtnNowrap {
+  white-space: nowrap;
+  gap: 0.375rem;
+}
+
+.tabsListDockedEnd {
+  margin-left: auto;
+}
+
+.impuestosPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
+.clearFiltersBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.totalesInputNumeric {
+  min-height: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeMono {
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+}
+
+.badgeTabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.textareaFull {
+  width: 100%;
+  min-width: 0;
+}
+
+.chevronMuted {
+  flex-shrink: 0;
+}
+
+.searchInputFull {
+  width: 100%;
+}
+
+.fieldControlH9 {
+  min-height: 2.25rem;
+}
+
+.tabsTriggerList {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md, 0.5rem);
+  padding: 0.25rem;
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+}
+
+.emptyStateCompact {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}

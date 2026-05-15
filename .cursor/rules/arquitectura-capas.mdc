@@ -1,0 +1,117 @@
+---
+description: Arquitectura de capas — reglas de ubicación de código, dependencias entre niveles y árbol de decisión para saber dónde crear cada fichero
+alwaysApply: true
+---
+
+# Arquitectura de capas
+
+**Stack:** Vite · React 18 · TypeScript · shadcn/ui · Tailwind · CVA · @tanstack/router · @tanstack/react-query · axios · react-hook-form · zod · @tanstack/react-table · **Lucide (`lucide-react`)** · `@deipe/ui-react`
+
+La app tiene 6 niveles. Un nivel **solo importa niveles inferiores**, nunca superiores.
+
+| Nivel | Carpeta | Qué contiene |
+|-------|---------|--------------|
+| 0 | `lib/` | Infraestructura: HTTP clients, query-client, utils, iframe bridge |
+| 1 | `@deipe/ui-react` | Átomos del design system (shadcn + tokens deipe). Sin lógica de dominio |
+| 2 | `components/` | Moléculas de dominio. UI compleja multi-feature, **sin API** |
+| 3 | `widgets/` | Smart components. Tienen fetch propio (`useQuery`). Cross-feature |
+| 4 | `features/` | Organismos. Orquesta niveles 1–3 |
+| 5 | `routes/` | Layouts (shells) + entradas de ruta. Delgadas |
+
+**`features/` nunca importa de `features/`.** Si dos features comparten código, sube a `widgets/` o `components/`.
+
+## Árbol de decisión — ¿dónde va este código?
+
+```
+¿Es una entrada de ruta?
+  → src/routes/_[layout]/ruta/route.tsx
+
+¿Es un layout shell (header, sidebar)?
+  → src/routes/_[layout]/_[layout].tsx
+
+¿Es primitivo UI sin dominio (Button, Input, Badge)?
+  → importar desde `@deipe/ui-react` (design system compartido)
+
+¿Tiene lógica de formulario?
+  → schema zod en features/[f]/schemas/[nombre].schema.ts
+    control react-hook-form en el componente
+
+¿Es una tabla con sorting/filtering?
+  → @tanstack/react-table en features/[f]/components/TablaX.tsx
+    o en components/[dominio]/ si es compartida
+
+¿Tiene llamadas a API?
+  NO → ¿1 sola feature?
+         SÍ → features/[f]/components/   (molécula local)
+         NO → components/[dominio]/      (molécula compartida)
+  SÍ → ¿2+ features?
+         NO → features/[f]/hooks/        (hook local)
+         SÍ → widgets/[nombre]/          (widget)
+```
+
+## Ejemplos
+
+```
+TablaGraduacion (UI pura, opt + contact + cursoClínico) → components/optometria/
+SelectorTienda (fetch propio, cobro + graduación + ...)  → widgets/selector-tienda/
+FormularioPrescripcion (props in/out, solo grad. opt)    → features/graduacion-optometrica/components/
+fichaClienteSchema (validación zod de FichaCliente)      → features/clientes/ficha/schemas/
+TablaClientes (sorting + globalFilter, solo listado)     → features/clientes/listado/components/
+Button, Input, Card                                      → @deipe/ui-react
+```
+
+## Estado — no hay estado global de cliente
+
+- **Servidor:** TanStack Query (`useQuery` / `useMutation`)
+- **Sesión:** `AppSessionContext` en el layout (usuario, idioma, config). Hook: `useSession()`
+- **Local:** `useState` en el componente que lo necesita, levantado al mínimo necesario
+- ❌ No usar Jotai, Redux, Zustand ni ninguna librería de estado global de cliente
+
+## Formularios — reglas
+
+- Schema zod en `features/[f]/schemas/`. Nunca inline en el componente.
+- Tipos de formulario siempre inferidos: `type X = z.infer<typeof xSchema>`
+- `queryFn` solo hace fetch. Sin mapeos ni transformaciones.
+- Mutaciones con `useMutation`. `onSuccess` invalida o actualiza el cache.
+
+## Tablas — reglas
+
+- `@tanstack/react-table` solo maneja lógica. El HTML lo pone el átomo `Table` de `@deipe/ui-react`.
+- `globalFilter` y estado de sorting viven en `useState` del organismo que contiene la tabla.
+- `queryFn` devuelve datos crudos. Sin transformaciones para la tabla.
+
+## Estilos y design system
+
+- **Átomos y apariencia:** colores, tipografía, radios, sombras, estados de controles, badges, cabeceras/pies de tabla, paginación y superficies tipo card viven en **`system-design/packages/ui-react`** (CVA + tokens + Tailwind). Si falta un caso, **añade una variante al átomo** y publícalo vía `index.ts`.
+- **`system-design-component` (app):** importa solo `@deipe/ui-react`. ❌ **No uses clases Tailwind ni utilidades `text-*`, `bg-*`, `flex`, `gap-*`, etc. en TSX** de `components/`, `features/` ni `routes/`.
+- **CSS modules en la app:** solo **maquetación** (`display: flex|grid`, `gap`, `align-items`, `justify-content`, breakpoints, `min-width`/`max-width` de columnas, visibilidad responsive). ❌ No definas en módulos colores, tipografía de producto, bordes de marca, tamaños de controles ni `!important` sobre primitivos del DS.
+- **`className` en la app:** combina clases de `*.module.css` con `cn()` (solo `clsx`, sin `tailwind-merge`). Props del DS (`variant`, `size`, `surface`, `tone`, `align`, `emphasis`, etc.) para cambiar cómo se ve un átomo.
+- **Tokens en CSS de la app:** solo si hace falta para layout puro (p. ej. `border-color` de un contenedor scroll); la jerarquía visual de datos va en átomos.
+
+## Capa lib/api/ — reglas
+
+La API está organizada **por proyecto de backend primero** (`gioapi`, `gioapi2`, `giofacturas`), y después por dominio de negocio. Cada proyecto tiene su propia instancia axios en `lib/http/` con su URL base y su token.
+
+```
+lib/api/[proyecto]/[dominio]/x.api.ts  →  usa lib/http/[proyecto].client.ts
+```
+
+Reglas:
+- ❌ Nunca mezclar clientes: `lib/api/gioapi/` solo importa `gioapi.client.ts`
+- ❌ Sin lógica de negocio, sin mapeos, sin hooks dentro de `lib/api/`
+- ✅ Cada archivo exporta sus query keys: `export const xKey = (...) => [...] as const`
+- ✅ Los hooks de features importan desde `@/lib/api/[proyecto]/[dominio]/x.api`
+
+```ts
+// ❌ Incorrecto — ruta sin proyecto
+import { pacienteApi } from '@/lib/api/clientes/paciente.api'
+
+// ✅ Correcto — ruta con proyecto primero
+import { pacienteApi } from '@/lib/api/gioapi/clientes/paciente.api'
+```
+
+## Navegación
+
+- Navegar entre routes: `useNavigate()` de `@tanstack/react-router`
+- Leer params: `Route.useParams()` — type-safe por defecto
+- ❌ Nunca usar `window.location`, `history.push` ni equivalentes directos

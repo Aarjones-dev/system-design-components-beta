@@ -1,0 +1,13 @@
+---
+description: Iconografía del proyecto — usar exclusivamente Lucide como catálogo de iconos
+alwaysApply: true
+---
+
+# Iconografía (Lucide)
+
+- **Fuente oficial de iconos:** [Lucide](https://lucide.dev/icons/). Es el mismo set que usa shadcn/ui y `@deipe/ui-react`.
+- **Paquete:** importar siempre desde `lucide-react` (ya es dependencia del proyecto).
+- **Convención:** preferir iconos nombrados en `PascalCase` coherente con la documentación del sitio (p. ej. `FileSpreadsheet`, `ChevronDown`, `Search`).
+- **Tamaño:** en botones y controles compactos usar `className="size-4"`; en cabeceras o énfasis `size-5` si hace falta más legibilidad.
+- **Accesibilidad:** si un icono es puramente decorativo, combinarlo con texto visible o `aria-hidden` en el SVG (Lucide ya expone props estándar de React); en botones solo-icono usar `aria-label` en el `Button`.
+- **No** mezclar otros packs (Heroicons, Material Icons, Font Awesome) salvo requisito explícito del producto; mantiene consistencia visual con el design system.

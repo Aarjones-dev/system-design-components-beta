@@ -1,0 +1,83 @@
+---
+description: Contrato de páginas iframe — 4 reglas invariantes para páginas cargadas como <iframe> desde GW1. Auth via URL, postMessage centralizado, sin navigate(), sin DashboardShell
+globs: routes/_iframe/**/*.tsx,features/**/*.tsx
+alwaysApply: false
+---
+
+# Contrato iframe
+
+Toda route del grupo `src/routes/_iframe/` debe cumplir estas 4 reglas sin excepción.
+
+## Regla 1 — Token vía URL params (nunca hardcodeado)
+
+GW1 abre el iframe con el token en la query string. El `IframeShell` (`_iframe.tsx`) lo lee, lo persiste y ejecuta el bootstrap antes de renderizar la route.
+El organismo **nunca** lee el token directamente: lo recibe por contexto del shell.
+
+```
+/cobro?token=xxx&oldToken=yyy&clave_de_autorizacion=zzz
+```
+
+```ts
+// ❌ Prohibido en features u hooks
+const token = new URLSearchParams(window.location.search).get('token')
+
+// ✅ Correcto — disponible vía contexto de sesión
+const { usuario } = useSession()
+```
+
+## Regla 2 — postMessage solo desde lib/iframe/eventos/
+
+❌ Prohibido usar `window.parent.postMessage` directamente en features u hooks.
+✅ Importar siempre el módulo de eventos del dominio correspondiente.
+
+```ts
+// ❌ Prohibido
+window.parent.postMessage({ app: 'gioweb3', action: 'COBRO_REALIZADO' }, '*')
+
+// ✅ Correcto
+import { cobroEventos } from '@/lib/iframe/eventos/cobro.eventos'
+cobroEventos.confirmarCobro()
+```
+
+Módulos disponibles en `lib/iframe/eventos/`:
+- `cobro.eventos.ts` — COBRO_REALIZADO, ERROR_COBRO, VERIFACTU_ACTIVADO
+- `factura.eventos.ts` — FACTURA_NOMINATIVA_CREADA, FACTURA_NOMINATIVA_GUARDADA
+- `cursoClinico.eventos.ts` — ERROR_TOKEN, ERROR_CRITICO
+
+Para una nueva feature iframe, crear su propio módulo en `lib/iframe/eventos/[dominio].eventos.ts`.
+
+## Regla 3 — Sin navigate() para navegar entre vistas
+
+Las routes iframe usan **siempre Patrón B (state machine local)**. GW1 controla la URL del iframe; cualquier cambio de URL rompe el iframe o lo recarga.
+
+```ts
+// ❌ Prohibido dentro de features de iframe
+const navigate = useNavigate()
+navigate({ to: '/cobro/confirmacion' })
+
+// ✅ Correcto — state machine local con useState
+setVista({ tipo: 'confirmacion' })
+```
+
+## Regla 4 — Sin dependencia del DashboardShell
+
+Un organismo de iframe no puede importar `useSidebar`, `useBreadcrumb` ni ningún hook o contexto exclusivo del `DashboardShell`. Los datos de contexto que necesite llegan por props o por `AppSessionContext` (disponible en ambos shells).
+
+```ts
+// ❌ Prohibido
+import { useSidebar } from '@/routes/_dashboard/_dashboard'
+
+// ✅ Correcto — AppSessionContext disponible en _dashboard y _iframe
+const { configuracion } = useSession()
+```
+
+## Los organismos son ciegos al layout
+
+El mismo `CursoClinico.tsx` puede renderizarse desde `_dashboard` y desde `_iframe`. El organismo no sabe ni le importa en qué layout vive. Las 4 reglas anteriores las hace cumplir el shell, no el organismo.
+
+```
+routes/_iframe/curso-clinico/route.tsx   → <CursoClinico pacienteId={...} />
+routes/_dashboard/clientes/$id/curso-clinico/route.tsx → <CursoClinico pacienteId={...} />
+```
+
+Mismo componente, distinto shell. El `_iframe.tsx` garantiza el contrato. El organismo no necesita saber nada al respecto.
