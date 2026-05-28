@@ -4,9 +4,6 @@ import {
   Button,
   Card,
   DatePicker,
-  Dialog,
-  DialogClose,
-  DialogContent,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -59,6 +56,9 @@ import {
   Plus,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { FacturarAlbaranDialog, type FacturarAlbaranFormValues } from './FacturarAlbaranDialog'
+import { GastoFormDialog, type GastoFormValues } from './GastoFormDialog'
+import { ArticleLineFormSheet, type ArticleLineEditPatch } from './ArticleLineFormSheet'
 import styles from './FichaAlbaranCompraOrganism.module.css'
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -185,7 +185,13 @@ type LineaCostosSum = {
 }
 
 /** Acciones del documento en modo consulta (Guardar/Cancelar solo en cabecera al editar). */
-function DocViewMenuItems({ onEdit }: { onEdit?: () => void }) {
+function DocViewMenuItems({
+  onEdit,
+  onFacturar,
+}: {
+  onEdit?: () => void
+  onFacturar?: () => void
+}) {
   return (
     <>
       <DropdownMenuItem className={styles.dropdownItem} onSelect={onEdit}>
@@ -196,7 +202,7 @@ function DocViewMenuItems({ onEdit }: { onEdit?: () => void }) {
         <ClipboardList className={styles.iconToolbar} />
         Inventariar
       </DropdownMenuItem>
-      <DropdownMenuItem className={styles.dropdownItem}>
+      <DropdownMenuItem className={styles.dropdownItem} onSelect={onFacturar}>
         <FileText className={styles.iconToolbar} />
         Facturar
       </DropdownMenuItem>
@@ -230,7 +236,7 @@ function DocViewMenuItems({ onEdit }: { onEdit?: () => void }) {
   )
 }
 
-function DesktopToolbarDocActions() {
+function DesktopToolbarDocActions({ onFacturar }: { onFacturar?: () => void }) {
   return (
     <>
       <Button type="button" variant="ghost" size="toolbar">
@@ -242,7 +248,7 @@ function DesktopToolbarDocActions() {
         Borrar
       </Button>
       <span className={styles.toolbarDivider} aria-hidden />
-      <Button type="button" variant="ghost" size="toolbar">
+      <Button type="button" variant="ghost" size="toolbar" onClick={onFacturar}>
         <FileText className={styles.iconToolbar} />
         Facturar
       </Button>
@@ -578,22 +584,109 @@ function renderColumnFooter(
   }
 }
 
+const ARTICULO_EDITABLE_NORMAL = new Set(['cantidad', 'unidades', 'pCompra', 'pVenta'])
+const ARTICULO_EDITABLE_DOBLE = new Set([
+  'cantidad',
+  'unidades',
+  'costoTienda',
+  'costoCentral',
+  'pvo',
+  'pctDescPvo',
+])
+
+function getLineaCellRawValue(linea: LineaArticulo, colId: string) {
+  switch (colId) {
+    case 'cantidad':
+      return String(linea.cantidad)
+    case 'unidades':
+      return String(linea.unidades)
+    case 'pCompra':
+      return parsePrecioField(linea.pCompra)
+    case 'pVenta':
+      return parsePrecioField(linea.pVenta)
+    case 'costoTienda':
+      return parsePrecioField(linea.costoTienda)
+    case 'costoCentral':
+      return parsePrecioField(linea.costoCentral)
+    case 'pvo':
+      return parsePrecioField(linea.pvo)
+    case 'pctDescPvo':
+      return String(linea.pctDescPvo)
+    default:
+      return ''
+  }
+}
+
+function buildLineaPatchFromCell(
+  linea: LineaArticulo,
+  colId: string,
+  rawValue: string,
+): ArticleLineEditPatch {
+  switch (colId) {
+    case 'cantidad': {
+      const n = Number.parseInt(rawValue, 10)
+      return { cantidad: Number.isFinite(n) ? n : linea.cantidad }
+    }
+    case 'unidades': {
+      const n = Number.parseInt(rawValue, 10)
+      return { unidades: Number.isFinite(n) ? n : linea.unidades }
+    }
+    case 'pCompra':
+      return { pCompra: formatPrecioField(rawValue) }
+    case 'pVenta':
+      return { pVenta: formatPrecioField(rawValue) }
+    case 'costoTienda':
+      return { costoTienda: formatPrecioField(rawValue) }
+    case 'costoCentral':
+      return { costoCentral: formatPrecioField(rawValue) }
+    case 'pvo':
+      return { pvo: formatPrecioField(rawValue) }
+    case 'pctDescPvo': {
+      const n = Number.parseFloat(rawValue)
+      return { pctDescPvo: Number.isFinite(n) ? n : linea.pctDescPvo }
+    }
+    default:
+      return {}
+  }
+}
+
+type ArticuloEditingCell = {
+  lineaId: string
+  colId: string
+}
+
 function ArticulosTable({
   lineas,
   dobleCostoActivo,
   conRecargoActivo,
   totalUni,
+  docEditMode,
+  onSave,
 }: {
   lineas: LineaArticulo[]
   dobleCostoActivo: boolean
   conRecargoActivo: boolean
   totalUni: number
+  docEditMode: boolean
+  onSave: (lineaId: string, patch: ArticleLineEditPatch) => void
 }) {
+  const [editingCell, setEditingCell] = useState<ArticuloEditingCell | null>(null)
   const columnas = useMemo(
     () => getArticulosColumnas(dobleCostoActivo, conRecargoActivo),
     [dobleCostoActivo, conRecargoActivo],
   )
   const costosSum = useMemo(() => sumLineasCostos(lineas), [lineas])
+  const editableIds = dobleCostoActivo ? ARTICULO_EDITABLE_DOBLE : ARTICULO_EDITABLE_NORMAL
+
+  useEffect(() => {
+    if (!docEditMode) setEditingCell(null)
+  }, [docEditMode])
+
+  const handleSaveCell = (linea: LineaArticulo, colId: string, rawValue: string) => {
+    const patch = buildLineaPatchFromCell(linea, colId, rawValue)
+    if (Object.keys(patch).length > 0) onSave(linea.id, patch)
+    setEditingCell(null)
+  }
 
   return (
     <div className={cn(styles.tableScroll, dobleCostoActivo && styles.tableScrollCostos, styles.desktopOnlyBlock)}>
@@ -609,13 +702,17 @@ function ArticulosTable({
         </TableHeader>
         <TableBody>
           {lineas.map((linea) => (
-            <TableRow key={linea.id} >
-              {columnas.map((col) => (
-                <TableCell key={col.id} textAlign={col.cellProps?.align ?? (col.align === "right" ? "end" : col.align === "center" ? "center" : "start")} numeric={col.cellProps?.numeric} emphasis={col.cellProps?.emphasis} className={col.cellClass}>
-                  {col.render(linea)}
-                </TableCell>
-              ))}
-            </TableRow>
+            <ArticuloTableRow
+              key={linea.id}
+              linea={linea}
+              columnas={columnas}
+              editableIds={editableIds}
+              docEditMode={docEditMode}
+              editingCell={editingCell}
+              onStartCellEdit={(colId) => setEditingCell({ lineaId: linea.id, colId })}
+              onCancelCellEdit={() => setEditingCell(null)}
+              onSaveCell={(colId, rawValue) => handleSaveCell(linea, colId, rawValue)}
+            />
           ))}
         </TableBody>
         <TableFooter tone="sunken">
@@ -634,6 +731,127 @@ function ArticulosTable({
         </TableFooter>
       </Table>
     </div>
+  )
+}
+
+function ArticuloTableRow({
+  linea,
+  columnas,
+  editableIds,
+  docEditMode,
+  editingCell,
+  onStartCellEdit,
+  onCancelCellEdit,
+  onSaveCell,
+}: {
+  linea: LineaArticulo
+  columnas: ArticuloColumnDef[]
+  editableIds: Set<string>
+  docEditMode: boolean
+  editingCell: ArticuloEditingCell | null
+  onStartCellEdit: (colId: string) => void
+  onCancelCellEdit: () => void
+  onSaveCell: (colId: string, rawValue: string) => void
+}) {
+  const activeColId =
+    editingCell?.lineaId === linea.id ? editingCell.colId : null
+  const [draft, setDraft] = useState('')
+
+  useEffect(() => {
+    if (!activeColId) return
+    setDraft(getLineaCellRawValue(linea, activeColId))
+  }, [activeColId, linea])
+
+  const commitCell = (colId: string) => {
+    onSaveCell(colId, draft)
+  }
+
+  const handleCellKeyDown = (colId: string, e: KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      commitCell(colId)
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onCancelCellEdit()
+    }
+  }
+
+  const renderCellInput = (colId: string) => {
+    const inputProps = {
+      surface: 'filter' as const,
+      size: 'sm' as const,
+      className: styles.articuloTableEditInput,
+      value: draft,
+      autoFocus: true,
+      onBlur: () => commitCell(colId),
+      onKeyDown: (e: KeyboardEvent) => handleCellKeyDown(colId, e),
+    }
+
+    switch (colId) {
+      case 'cantidad':
+      case 'unidades':
+        return (
+          <Input
+            {...inputProps}
+            type="number"
+            inputMode="numeric"
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label={colId === 'cantidad' ? 'Cantidad' : 'Unidades'}
+          />
+        )
+      case 'pctDescPvo':
+        return (
+          <Input
+            {...inputProps}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={100}
+            step="0.01"
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label="Porcentaje descuento P.V.O."
+          />
+        )
+      default:
+        return (
+          <Input
+            {...inputProps}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label={colId}
+          />
+        )
+    }
+  }
+
+  return (
+    <TableRow>
+      {columnas.map((col) => {
+        const isEditable = docEditMode && editableIds.has(col.id)
+        const isEditing = activeColId === col.id
+
+        return (
+          <TableCell
+            key={col.id}
+            textAlign={col.cellProps?.align ?? (col.align === 'right' ? 'end' : col.align === 'center' ? 'center' : 'start')}
+            numeric={col.cellProps?.numeric}
+            emphasis={col.cellProps?.emphasis}
+            className={cn(
+              col.cellClass,
+              isEditable && styles.articuloTableCellEditable,
+              isEditing && styles.articuloTableCellEditing,
+            )}
+            onDoubleClick={
+              isEditable && !isEditing
+                ? () => onStartCellEdit(col.id)
+                : undefined
+            }
+          >
+            {isEditing ? renderCellInput(col.id) : col.render(linea)}
+          </TableCell>
+        )
+      })}
+    </TableRow>
   )
 }
 
@@ -685,13 +903,6 @@ function DobleCostoToggleButton({
   )
 }
 
-type LineaEditPatch = Partial<
-  Pick<
-    LineaArticulo,
-    'cantidad' | 'unidades' | 'pCompra' | 'pVenta' | 'costoTienda' | 'costoCentral' | 'pvo' | 'pctDescPvo'
-  >
->
-
 function ArticleThumb({
   linea,
   size = 'md',
@@ -734,348 +945,26 @@ function formatLineaImporte(total: string) {
   return `${total.replace(/€/g, '').trim()} €`
 }
 
-type ArticleLineEditDialogProps = {
-  linea: LineaArticulo | null
-  open: boolean
-  dobleCostoActivo: boolean
-  onOpenChange: (open: boolean) => void
-  onSave: (lineaId: string, patch: LineaEditPatch) => void
-  onReplace: (lineaId: string) => void
-  onDelete: (lineaId: string) => void
-}
-
-function ArticleLineEditDialog({
-  linea,
-  open,
-  dobleCostoActivo,
-  onOpenChange,
-  onSave,
-  onReplace,
-  onDelete,
-}: ArticleLineEditDialogProps) {
-  const [cantidad, setCantidad] = useState('')
-  const [unidades, setUnidades] = useState('')
-  const [pCompra, setPCompra] = useState('')
-  const [pVenta, setPVenta] = useState('')
-  const [costoTienda, setCostoTienda] = useState('')
-  const [costoCentral, setCostoCentral] = useState('')
-  const [pvo, setPvo] = useState('')
-  const [pctDescPvo, setPctDescPvo] = useState('')
-
-  useEffect(() => {
-    if (!linea || !open) return
-    setCantidad(String(linea.cantidad))
-    setUnidades(String(linea.unidades))
-    setPCompra(parsePrecioField(linea.pCompra))
-    setPVenta(parsePrecioField(linea.pVenta))
-    setCostoTienda(parsePrecioField(linea.costoTienda))
-    setCostoCentral(parsePrecioField(linea.costoCentral))
-    setPvo(parsePrecioField(linea.pvo))
-    setPctDescPvo(String(linea.pctDescPvo))
-  }, [linea, open])
-
-  const handleSave = () => {
-    if (!linea) return
-    const cantidadNum = Number.parseInt(cantidad, 10)
-    const unidadesNum = Number.parseInt(unidades, 10)
-    const pctDescPvoNum = Number.parseFloat(pctDescPvo)
-
-    if (dobleCostoActivo) {
-      onSave(linea.id, {
-        cantidad: Number.isFinite(cantidadNum) ? cantidadNum : linea.cantidad,
-        unidades: Number.isFinite(unidadesNum) ? unidadesNum : linea.unidades,
-        costoTienda: formatPrecioField(costoTienda),
-        costoCentral: formatPrecioField(costoCentral),
-        pvo: formatPrecioField(pvo),
-        pctDescPvo: Number.isFinite(pctDescPvoNum) ? pctDescPvoNum : linea.pctDescPvo,
-      })
-    } else {
-      onSave(linea.id, {
-        cantidad: Number.isFinite(cantidadNum) ? cantidadNum : linea.cantidad,
-        unidades: Number.isFinite(unidadesNum) ? unidadesNum : linea.unidades,
-        pCompra: formatPrecioField(pCompra),
-        pVenta: formatPrecioField(pVenta),
-      })
-    }
-    onOpenChange(false)
-  }
-
-  const handleReplace = () => {
-    if (!linea) return
-    onReplace(linea.id)
-    onOpenChange(false)
-  }
-
-  const handleDelete = () => {
-    if (!linea) return
-    onDelete(linea.id)
-    onOpenChange(false)
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm" className={styles.articleEditDialog}>
-        <div className={styles.articleEditDialogHeader}>
-          <div className={styles.articleEditDialogHeaderText}>
-            <h2 className={styles.articleEditDialogTitle}>Editar artículo</h2>
-            {linea ? (
-              <p className={styles.articleEditDialogSubtitle}>
-                {linea.descripcion} · {linea.codigo}
-              </p>
-            ) : null}
-          </div>
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={styles.articleEditDialogClose}
-              aria-label="Cerrar"
-            >
-              <X className={styles.iconSm} strokeWidth={2} aria-hidden />
-            </Button>
-          </DialogClose>
-        </div>
-
-        <div className={styles.articleEditDialogGrid}>
-          <div className={styles.articleEditDialogField}>
-            <Label htmlFor="edit-cantidad" className={styles.articleEditDialogLabel}>
-              Cantidad
-            </Label>
-            <Input
-              id="edit-cantidad"
-              type="number"
-              inputMode="numeric"
-              value={cantidad}
-              onChange={(e) => setCantidad(e.target.value)}
-              surface="filter"
-              className={styles.fullWidth}
-            />
-          </div>
-          <div className={styles.articleEditDialogField}>
-            <Label htmlFor="edit-unidades" className={styles.articleEditDialogLabel}>
-              Unidades
-            </Label>
-            <Input
-              id="edit-unidades"
-              type="number"
-              inputMode="numeric"
-              value={unidades}
-              onChange={(e) => setUnidades(e.target.value)}
-              surface="filter"
-              className={styles.fullWidth}
-            />
-          </div>
-          {dobleCostoActivo ? (
-            <>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-costo-tienda" className={styles.articleEditDialogLabel}>
-                  Coste Tienda
-                </Label>
-                <Input
-                  id="edit-costo-tienda"
-                  value={costoTienda}
-                  onChange={(e) => setCostoTienda(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-costo-central" className={styles.articleEditDialogLabel}>
-                  Coste Central
-                </Label>
-                <Input
-                  id="edit-costo-central"
-                  value={costoCentral}
-                  onChange={(e) => setCostoCentral(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-pvo" className={styles.articleEditDialogLabel}>
-                  P.V.O.
-                </Label>
-                <Input
-                  id="edit-pvo"
-                  value={pvo}
-                  onChange={(e) => setPvo(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-pct-desc-pvo" className={styles.articleEditDialogLabel}>
-                  % desc P.V.O.
-                </Label>
-                <Input
-                  id="edit-pct-desc-pvo"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  max={100}
-                  step="0.01"
-                  value={pctDescPvo}
-                  onChange={(e) => setPctDescPvo(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-p-compra" className={styles.articleEditDialogLabel}>
-                  Precio Compra
-                </Label>
-                <Input
-                  id="edit-p-compra"
-                  value={pCompra}
-                  onChange={(e) => setPCompra(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-              <div className={styles.articleEditDialogField}>
-                <Label htmlFor="edit-p-venta" className={styles.articleEditDialogLabel}>
-                  Precio Venta
-                </Label>
-                <Input
-                  id="edit-p-venta"
-                  value={pVenta}
-                  onChange={(e) => setPVenta(e.target.value)}
-                  surface="filter"
-                  className={styles.fullWidth}
-                />
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className={styles.articleEditDialogFooter}>
-          <Button type="button" variant="primary" size="md" className={styles.articleEditDialogSave} onClick={handleSave}>
-            <Save className={styles.iconSm} />
-            Guardar cambios
-          </Button>
-          <div className={styles.articleEditDialogSecondaryRow}>
-            <Button type="button" variant="secondary" size="md" className={styles.articleEditDialogSecondaryBtn} onClick={handleReplace}>
-              <Package className={styles.iconToolbar} />
-              Buscar artículo
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              size="md"
-              className={styles.articleEditDialogSecondaryBtn}
-              onClick={handleDelete}
-            >
-              <Trash2 className={styles.iconSm} />
-              Eliminar
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function TabGastosActions({ className }: { className?: string }) {
+function TabGastosActions({
+  className,
+  onNuevoGasto,
+}: {
+  className?: string
+  onNuevoGasto?: () => void
+}) {
   return (
     <div className={cn(styles.tabGastosActions, className)} role="toolbar" aria-label="Acciones de gastos">
-      <Button type="button" variant="secondary" size="md" className={styles.tabGastosActionBtn}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="md"
+        className={styles.tabGastosActionBtn}
+        onClick={onNuevoGasto}
+      >
         <Plus className={styles.iconToolbar} />
         Nuevo gasto
       </Button>
     </div>
-  )
-}
-
-type GastoEditDialogProps = {
-  gasto: GastoLinea | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSave: (gastoId: string, patch: Pick<GastoLinea, 'descripcion' | 'importe'>) => void
-}
-
-function GastoEditDialog({ gasto, open, onOpenChange, onSave }: GastoEditDialogProps) {
-  const [descripcion, setDescripcion] = useState('')
-  const [importe, setImporte] = useState('')
-
-  useEffect(() => {
-    if (!gasto || !open) return
-    setDescripcion(gasto.descripcion)
-    setImporte(parsePrecioField(gasto.importe))
-  }, [gasto, open])
-
-  const handleSave = () => {
-    if (!gasto) return
-    onSave(gasto.id, {
-      descripcion: descripcion.trim() || gasto.descripcion,
-      importe: formatPrecioField(importe),
-    })
-    onOpenChange(false)
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm" className={styles.articleEditDialog}>
-        <div className={styles.articleEditDialogHeader}>
-          <div className={styles.articleEditDialogHeaderText}>
-            <h2 className={styles.articleEditDialogTitle}>Editar gasto</h2>
-            {gasto ? (
-              <p className={styles.articleEditDialogSubtitle}>
-                {gasto.codigo} · {gasto.descripcion}
-              </p>
-            ) : null}
-          </div>
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={styles.articleEditDialogClose}
-              aria-label="Cerrar"
-            >
-              <X className={styles.iconSm} strokeWidth={2} aria-hidden />
-            </Button>
-          </DialogClose>
-        </div>
-
-        <div className={styles.articleEditDialogGrid}>
-          <div className={cn(styles.articleEditDialogField, styles.articleEditDialogFieldFull)}>
-            <Label htmlFor="edit-gasto-desc" className={styles.articleEditDialogLabel}>
-              Descripción
-            </Label>
-            <Input
-              id="edit-gasto-desc"
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
-              surface="filter"
-              className={styles.fullWidth}
-            />
-          </div>
-          <div className={styles.articleEditDialogField}>
-            <Label htmlFor="edit-gasto-importe" className={styles.articleEditDialogLabel}>
-              Importe
-            </Label>
-            <Input
-              id="edit-gasto-importe"
-              value={importe}
-              onChange={(e) => setImporte(e.target.value)}
-              surface="filter"
-              className={styles.fullWidth}
-            />
-          </div>
-        </div>
-
-        <div className={styles.articleEditDialogFooter}>
-          <Button type="button" variant="primary" size="md" className={styles.articleEditDialogSave} onClick={handleSave}>
-            <Save className={styles.iconSm} />
-            Guardar cambios
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }
 
@@ -1666,10 +1555,12 @@ export function FichaAlbaranCompraOrganism() {
   const [summaryOpen, setSummaryOpen] = useState(true)
   const [lineas, setLineas] = useState<LineaArticulo[]>(() => [...MOCK_LINEAS])
   const [editingLinea, setEditingLinea] = useState<LineaArticulo | null>(null)
-  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [lineaSheetOpen, setLineaSheetOpen] = useState(false)
   const [gastos, setGastos] = useState<GastoLinea[]>(() => [...MOCK_GASTOS])
   const [editingGasto, setEditingGasto] = useState<GastoLinea | null>(null)
-  const [gastoDialogOpen, setGastoDialogOpen] = useState(false)
+  const [gastoFormOpen, setGastoFormOpen] = useState(false)
+  const [gastoFormMode, setGastoFormMode] = useState<'create' | 'edit'>('edit')
+  const [facturarDialogOpen, setFacturarDialogOpen] = useState(false)
   const [editingGastoId, setEditingGastoId] = useState<string | null>(null)
   const [pctDtoGlobal, setPctDtoGlobal] = useState('0')
   const [descuentoGlobal, setDescuentoGlobal] = useState('0,00')
@@ -1677,6 +1568,12 @@ export function FichaAlbaranCompraOrganism() {
   const [dobleCostoActivo, setDobleCostoActivo] = useState(false)
   const [conRecargoActivo, setConRecargoActivo] = useState(false)
   const docSnapshotRef = useRef<DocFormSnapshot | null>(null)
+
+  const openFacturarDialog = () => setFacturarDialogOpen(true)
+
+  const handleConfirmFacturar = (_values: FacturarAlbaranFormValues) => {
+    // TODO: conectar mutación de facturación (giofacturas)
+  }
 
   const totalUni = lineas.reduce((acc, l) => acc + l.unidades, 0)
   const costosSum = useMemo(() => sumLineasCostos(lineas), [lineas])
@@ -1732,12 +1629,40 @@ export function FichaAlbaranCompraOrganism() {
 
   const openLineaEditor = (linea: LineaArticulo) => {
     setEditingLinea(linea)
-    setEditDialogOpen(true)
+    setLineaSheetOpen(true)
+  }
+
+  const openNuevoGasto = () => {
+    setGastoFormMode('create')
+    setEditingGasto(null)
+    setGastoFormOpen(true)
   }
 
   const openGastoEditor = (gasto: GastoLinea) => {
+    setGastoFormMode('edit')
     setEditingGasto(gasto)
-    setGastoDialogOpen(true)
+    setGastoFormOpen(true)
+  }
+
+  const handleGastoFormSave = (values: GastoFormValues) => {
+    if (gastoFormMode === 'create') {
+      const nextNum = gastos.length + 1
+      setGastos((prev) => [
+        ...prev,
+        {
+          id: `g-${Date.now()}`,
+          codigo: `G-${String(nextNum).padStart(3, '0')}`,
+          descripcion: values.descripcion.trim(),
+          importe: formatPrecioField(values.importe),
+        },
+      ])
+      return
+    }
+    if (!editingGasto) return
+    handleSaveGasto(editingGasto.id, {
+      descripcion: values.descripcion.trim() || editingGasto.descripcion,
+      importe: formatPrecioField(values.importe),
+    })
   }
 
   const startGastoInlineEdit = (gasto: GastoLinea) => {
@@ -1758,7 +1683,7 @@ export function FichaAlbaranCompraOrganism() {
     setEditingGastoId((id) => (id === gastoId ? null : id))
   }
 
-  const handleLineaSave: ArticleLineEditDialogProps['onSave'] = (lineaId, patch) => {
+  const handleLineaSave = (lineaId: string, patch: ArticleLineEditPatch) => {
     setLineas((prev) =>
       prev.map((l) => (l.id === lineaId ? { ...l, ...patch } : l)),
     )
@@ -1824,7 +1749,7 @@ export function FichaAlbaranCompraOrganism() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className={styles.dropdownMenuDoc}>
-                    <DocViewMenuItems onEdit={startDocEdit} />
+                    <DocViewMenuItems onEdit={startDocEdit} onFacturar={openFacturarDialog} />
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
@@ -1873,7 +1798,7 @@ export function FichaAlbaranCompraOrganism() {
                 Editar
               </Button>
               <span className={styles.toolbarDivider} aria-hidden />
-              <DesktopToolbarDocActions />
+              <DesktopToolbarDocActions onFacturar={openFacturarDialog} />
             </div>
             <div className={styles.toolbarRight}>
               <DesktopToolbarOutputActions />
@@ -2188,6 +2113,8 @@ export function FichaAlbaranCompraOrganism() {
           dobleCostoActivo={dobleCostoActivo}
           conRecargoActivo={conRecargoActivo}
           totalUni={totalUni}
+          docEditMode={docEditMode}
+          onSave={handleLineaSave}
         />
 
         <div className={styles.articleCardsList}>
@@ -2344,7 +2271,7 @@ export function FichaAlbaranCompraOrganism() {
 
             {activeTab === 'gastos' && (
               <div className={styles.mobileOnlyBlock}>
-                <TabGastosActions />
+                <TabGastosActions onNuevoGasto={openNuevoGasto} />
               </div>
             )}
 
@@ -2462,12 +2389,12 @@ export function FichaAlbaranCompraOrganism() {
         </Tabs>
       </Card>
 
-      <ArticleLineEditDialog
+      <ArticleLineFormSheet
         linea={editingLinea}
-        open={editDialogOpen}
+        open={lineaSheetOpen}
         dobleCostoActivo={dobleCostoActivo}
         onOpenChange={(open) => {
-          setEditDialogOpen(open)
+          setLineaSheetOpen(open)
           if (!open) setEditingLinea(null)
         }}
         onSave={handleLineaSave}
@@ -2475,14 +2402,37 @@ export function FichaAlbaranCompraOrganism() {
         onDelete={handleLineaDelete}
       />
 
-      <GastoEditDialog
-        gasto={editingGasto}
-        open={gastoDialogOpen}
+      <GastoFormDialog
+        open={gastoFormOpen}
         onOpenChange={(open) => {
-          setGastoDialogOpen(open)
+          setGastoFormOpen(open)
           if (!open) setEditingGasto(null)
         }}
-        onSave={handleSaveGasto}
+        mode={gastoFormMode}
+        gastoCodigo={editingGasto?.codigo}
+        gastoDescripcion={editingGasto?.descripcion}
+        defaultValues={
+          gastoFormMode === 'edit' && editingGasto
+            ? {
+                descripcion: editingGasto.descripcion,
+                importe: parsePrecioField(editingGasto.importe),
+              }
+            : { descripcion: '', importe: '' }
+        }
+        onSave={handleGastoFormSave}
+      />
+
+      <FacturarAlbaranDialog
+        open={facturarDialogOpen}
+        onOpenChange={setFacturarDialogOpen}
+        albaranNumero="749"
+        proveedorLabel={PROVEEDOR_LABELS[proveedor] ?? proveedor}
+        defaultValues={{
+          fecha: fechaEmision,
+          docProveedor,
+          formaPago,
+        }}
+        onConfirm={handleConfirmFacturar}
       />
     </div>
   )

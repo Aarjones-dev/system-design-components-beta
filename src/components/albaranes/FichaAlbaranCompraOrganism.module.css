@@ -1282,6 +1282,19 @@
   background-color: color-mix(in srgb, var(--color-action-primary) 6%, var(--color-surface-base));
 }
 
+.articuloTableCellEditable {
+  cursor: cell;
+}
+
+.articuloTableCellEditing {
+  background-color: color-mix(in srgb, var(--color-action-primary) 6%, var(--color-surface-base));
+}
+
+.articuloTableEditInput {
+  width: 100%;
+  min-width: 4.5rem;
+}
+
 .gastoTableEditImporteCell {
   display: flex;
   align-items: center;
